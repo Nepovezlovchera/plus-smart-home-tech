@@ -18,12 +18,12 @@ public class MotionSensorEventHandler implements SensorEventHandler {
 
     @Override
     public SensorEventProto.PayloadCase getMessageType() {
-        return SensorEventProto.PayloadCase.MOTION_SENSOR;
+        return SensorEventProto.PayloadCase.MOTION_SENSOR_PROTO;
     }
 
     @Override
     public void handle(SensorEventProto event) {
-        MotionSensorProto motion = event.getMotionSensor();
+        MotionSensorProto motion = event.getMotionSensorProto();
 
         MotionSensorAvro payload = MotionSensorAvro.newBuilder()
                 .setLinkQuality(motion.getLinkQuality())

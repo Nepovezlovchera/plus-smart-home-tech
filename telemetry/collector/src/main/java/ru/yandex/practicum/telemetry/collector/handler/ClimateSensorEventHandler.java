@@ -18,12 +18,12 @@ public class ClimateSensorEventHandler implements SensorEventHandler {
 
     @Override
     public SensorEventProto.PayloadCase getMessageType() {
-        return SensorEventProto.PayloadCase.CLIMATE_SENSOR;
+        return SensorEventProto.PayloadCase.CLIMATE_SENSOR_PROTO;
     }
 
     @Override
     public void handle(SensorEventProto event) {
-        ClimateSensorProto climate = event.getClimateSensor();
+        ClimateSensorProto climate = event.getClimateSensorProto();
 
         ClimateSensorAvro payload = ClimateSensorAvro.newBuilder()
                 .setTemperatureC(climate.getTemperatureC())

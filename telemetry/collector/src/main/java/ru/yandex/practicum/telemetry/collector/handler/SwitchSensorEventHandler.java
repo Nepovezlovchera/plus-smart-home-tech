@@ -18,12 +18,12 @@ public class SwitchSensorEventHandler implements SensorEventHandler {
 
     @Override
     public SensorEventProto.PayloadCase getMessageType() {
-        return SensorEventProto.PayloadCase.SWITCH_SENSOR;
+        return SensorEventProto.PayloadCase.SWITCH_SENSOR_PROTO;
     }
 
     @Override
     public void handle(SensorEventProto event) {
-        SwitchSensorProto sw = event.getSwitchSensor();
+        SwitchSensorProto sw = event.getSwitchSensorProto();
 
         SwitchSensorAvro payload = SwitchSensorAvro.newBuilder()
                 .setState(sw.getState())

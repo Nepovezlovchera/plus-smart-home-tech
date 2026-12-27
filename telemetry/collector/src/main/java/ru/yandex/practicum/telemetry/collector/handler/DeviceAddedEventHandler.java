@@ -1,6 +1,7 @@
 package ru.yandex.practicum.telemetry.collector.handler;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import ru.yandex.practicum.grpc.telemetry.event.DeviceAddedEventProto;
 import ru.yandex.practicum.grpc.telemetry.event.HubEventProto;
@@ -11,6 +12,7 @@ import ru.yandex.practicum.telemetry.collector.client.KafkaEventClient;
 
 import java.time.Instant;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DeviceAddedEventHandler implements HubEventHandler {
@@ -19,28 +21,31 @@ public class DeviceAddedEventHandler implements HubEventHandler {
 
     @Override
     public HubEventProto.PayloadCase getMessageType() {
-        return HubEventProto.PayloadCase.DEVICE_ADDED;
+        return HubEventProto.PayloadCase.DEVICE_ADDED_EVENT_PROTO;
     }
 
     @Override
     public void handle(HubEventProto event) {
-        DeviceAddedEventProto proto = event.getDeviceAdded();
-
-        DeviceAddedEventAvro payload = DeviceAddedEventAvro.newBuilder()
-                .setId(proto.getId())
-                .setType(DeviceTypeAvro.valueOf(proto.getType().name()))
-                .build();
+        DeviceAddedEventProto deviceAdded = event.getDeviceAddedEventProto();
 
         Instant timestamp = Instant.ofEpochSecond(
                 event.getTimestamp().getSeconds(),
                 event.getTimestamp().getNanos()
         );
 
+        DeviceAddedEventAvro payload = DeviceAddedEventAvro.newBuilder()
+                .setId(deviceAdded.getId())
+                .setType(DeviceTypeAvro.valueOf(deviceAdded.getType().name()))
+                .build();
+
         HubEventAvro avroEvent = HubEventAvro.newBuilder()
                 .setHubId(event.getHubId())
                 .setTimestamp(timestamp)
                 .setPayload(payload)
                 .build();
+
+        log.info("Устройство добавлено: hubId={}, deviceId={}, type={}",
+                event.getHubId(), deviceAdded.getId(), deviceAdded.getType());
 
         kafkaEventClient.sendHubEvent(event.getHubId(), timestamp, avroEvent);
     }

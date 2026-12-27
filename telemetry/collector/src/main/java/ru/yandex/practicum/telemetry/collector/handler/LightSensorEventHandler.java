@@ -18,16 +18,16 @@ public class LightSensorEventHandler implements SensorEventHandler {
 
     @Override
     public SensorEventProto.PayloadCase getMessageType() {
-        return SensorEventProto.PayloadCase.LIGHT_SENSOR;
+        return SensorEventProto.PayloadCase.LIGHT_SENSOR_PROTO;
     }
 
     @Override
     public void handle(SensorEventProto event) {
-        LightSensorProto light = event.getLightSensor();
+        LightSensorProto lightSensor = event.getLightSensorProto();
 
-        LightSensorAvro payload = LightSensorAvro.newBuilder()
-                .setLinkQuality(light.getLinkQuality())
-                .setLuminosity(light.getLuminosity())
+        LightSensorAvro avroPayload = LightSensorAvro.newBuilder()
+                .setLinkQuality(lightSensor.getLinkQuality())
+                .setLuminosity(lightSensor.getLuminosity())
                 .build();
 
         Instant timestamp = Instant.ofEpochSecond(
@@ -35,13 +35,13 @@ public class LightSensorEventHandler implements SensorEventHandler {
                 event.getTimestamp().getNanos()
         );
 
-        SensorEventAvro avroEvent = SensorEventAvro.newBuilder()
+        SensorEventAvro eventAvro = SensorEventAvro.newBuilder()
                 .setId(event.getId())
                 .setHubId(event.getHubId())
                 .setTimestamp(timestamp)
-                .setPayload(payload)
+                .setPayload(avroPayload)
                 .build();
 
-        kafkaEventClient.sendSensorEvent(event.getHubId(), timestamp, avroEvent);
+        kafkaEventClient.sendSensorEvent(event.getHubId(), timestamp, eventAvro);
     }
 }
