@@ -1,7 +1,6 @@
 server:
   port: 8080
 
-<<<<<<< HEAD
 grpc:
   client:
     echo:
@@ -12,8 +11,6 @@ grpc:
   server:
     port: ${GRPC_SERVER_PORT:9090}
 
-=======
->>>>>>> origin/develop
 collector:
   kafka:
     bootstrap-servers: localhost:9092
