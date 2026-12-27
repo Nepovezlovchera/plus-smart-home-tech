@@ -46,8 +46,7 @@ public class ScenarioAddedEventHandler implements HubEventHandler {
                 event.getTimestamp().getNanos()
         );
 
-        List<ScenarioConditionAvro> conditions = scenarioAdded.getConditionList().stream()
-                .map(ScenarioConditionProto.class::cast)
+        List<ScenarioConditionAvro> conditions = scenarioAdded.getConditionsList().stream()
                 .map(this::toConditionAvro)
                 .toList();
 
